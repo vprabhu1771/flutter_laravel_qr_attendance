@@ -143,75 +143,64 @@ class Auth extends ChangeNotifier {
 
   int get attendanceStatusCode => _attendanceStatusCode;
 
-  void markAttendance({required Map attendance}) async {
-
+  Future<void> markAttendance({required Map attendance}) async {
     try {
       // Get the user's token
       String? token = await storage.read(key: 'token');
 
       if (token == null) {
-        // Handle case where user is not authenticated
         print('User not authenticated');
         return;
       }
 
-      String eventId = attendance['qr_data']['event_id'];
+      String eventId = attendance['qr_data']['event_id'].toString();
 
       Dio.Response response = await dio().post(
-          Constants.MARK_ATTENDANCE + eventId.toString(),
-          data: attendance,
-          options: Dio.Options(headers: {'Authorization' : 'Bearer $token'})
+        Constants.MARK_ATTENDANCE + eventId,
+        data: attendance,
+        options: Dio.Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
 
-      print(response.data);
+      final data = response.data;
 
-      // Handle the response accordingly
+      print(data); // debug response
+
       if (response.statusCode == 201) {
-        // Profile picture uploaded successfully
-        print('Attendance marked successfully ${response.statusCode}');
+        // ✅ Attendance marked
+        print('${data['message']} at ${data['attendance_time']}');
 
-        // You can handle the successful upload response here
-        // If marking attendance is successful, set markAttendanceSuccess to true
         _markAttendanceSuccess = true;
-
         _attendanceStatusCode = response.statusCode!;
 
-        // Notify listeners to update the UI
-        notifyListeners();
+        // Optionally store attendance_time for UI
+        // _attendanceTime = data['attendance_time'];
 
-      }
-      else if(response.statusCode == 200)
-      {
-        print('Attendance Already marked ${response.statusCode}');
+        notifyListeners();
+      } else if (response.statusCode == 200) {
+        // ✅ Already marked
+        print(data['message']);
 
         _markAttendanceSuccess = false;
-
         _attendanceStatusCode = response.statusCode!;
-
-        // Notify listeners to update the UI
         notifyListeners();
-      }
-      else
-      {
-        // Profile picture upload failed
-        print('Attendance marked failed: ${response.statusCode} ${response.data}');
-        // You can handle the upload failure here
-
+      } else {
+        // ❌ Unexpected case
+        print('Failed: ${response.statusCode} ${data}');
         _markAttendanceSuccess = false;
-
-        // Notify listeners to update the UI
         notifyListeners();
       }
     } catch (e) {
       print('Error during Attendance: $e');
       if (e is DioError) {
-        // Handle Dio errors, which include more information about the response
-        print('DioError during profile picture upload: ${e.response?.statusCode} ${e.response?.data}');
-      } else {
-        // Handle other types of errors
-        print('Error during Attendance marked: $e');
+        print('DioError: ${e.response?.statusCode} ${e.response?.data}');
       }
-      // Handle network errors or other exceptions here
+      _markAttendanceSuccess = false;
+      notifyListeners();
     }
   }
 

@@ -23,20 +23,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2, // Number of tabs
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(widget.title),
           bottom: TabBar(
-            tabs: [
-              Tab(
-                icon: Icon(Icons.home), // Icon for Home tab
-                text: 'Home',
-              ),
-              Tab(
-                icon: Icon(Icons.qr_code), // Icon for QR Scanner tab
-                text: 'QR Scanner',
-              ),
+            tabs: const [
+              Tab(icon: Icon(Icons.home), text: 'Home'),
+              Tab(icon: Icon(Icons.qr_code), text: 'QR Scanner'),
             ],
           ),
         ),
@@ -46,9 +40,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+                children: const [
                   Text('Home Tab Content'),
-                  // Add other content for Home tab
                 ],
               ),
             ),
@@ -58,10 +51,10 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('Scanned Data: $barcode'),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () => startScan(),
-                    child: Text('Start QR scan'),
+                    child: const Text('Start QR scan'),
                   ),
                 ],
               ),
@@ -74,25 +67,21 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
   Future<void> startScan() async {
     String barcodeScanResult = await FlutterBarcodeScanner.scanBarcode(
-      '#2ecc71', // color of the toolbar
-      'Cancel', // text for the cancel button
-      true, // show flash icon
-      ScanMode.QR, // specify the type of scan
+      '#2ecc71',
+      'Cancel',
+      true,
+      ScanMode.QR,
     );
 
-    if (!mounted) return;
+    if (!mounted || barcodeScanResult == "-1") return; // "-1" = cancelled
 
     setState(() {
       barcode = barcodeScanResult;
     });
 
-    print("QR Code ${barcodeScanResult.toString()}");
+    print("QR Code $barcodeScanResult");
 
-    String inputString = barcodeScanResult;
-
-    List<String> explodedList = inputString.split("&");
-
-    print(explodedList);
+    List<String> explodedList = barcodeScanResult.split("&");
 
     Map<String, dynamic> qrData = {
       "event_id": explodedList[0],
@@ -105,32 +94,42 @@ class _ScannerScreenState extends State<ScannerScreen> {
       "qr_data": qrData,
     };
 
-    // Await the markAttendance function
-    Provider.of<Auth>(context, listen: false)
+    // ✅ Await markAttendance
+    await Provider.of<Auth>(context, listen: false)
         .markAttendance(attendance: requestData);
 
-    bool success =
-        Provider.of<Auth>(context, listen: false).markAttendanceSuccess;
+    // ✅ Now safely read the provider flags
+    final authProvider = Provider.of<Auth>(context, listen: false);
+    bool success = authProvider.markAttendanceSuccess;
+    // String? attendanceTime = authProvider.attendanceTime;
 
     if (success) {
+      // Show SnackBar for success
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text("Attendance marked at $attendanceTime")),
+      // );
+
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => AttendanceMarkedSuccessfullyScreen(
-            title: 'Success',
-          ),
+          builder: (context) =>
+          const AttendanceMarkedSuccessfullyScreen(title: 'Success'),
         ),
       );
 
-      // Reset markAttendanceSuccess to false
-      Provider.of<Auth>(context, listen: false).resetMarkAttendanceSuccess();
+      // Reset the flag
+      authProvider.resetMarkAttendanceSuccess();
     } else {
+      // Show SnackBar for already marked
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Attendance already marked")),
+      );
+
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => AttendanceAlreadyMarkedScreen(
-            title: 'Warning',
-          ),
+          builder: (context) =>
+          const AttendanceAlreadyMarkedScreen(title: 'Warning'),
         ),
       );
     }

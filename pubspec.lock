@@ -161,10 +161,11 @@ packages:
   flutter_barcode_scanner:
     dependency: "direct main"
     description:
-      name: flutter_barcode_scanner
-      sha256: a4ba37daf9933f451a5e812c753ddd045d6354e4a3280342d895b07fecaab3fa
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "flutter-3.29"
+      resolved-ref: "15378e9904d8880318727bdfba756c3cb08455fe"
+      url: "https://github.com/decodevM/flutter_barcode_scanner.git"
+    source: git
     version: "2.0.0"
   flutter_cache_manager:
     dependency: transitive

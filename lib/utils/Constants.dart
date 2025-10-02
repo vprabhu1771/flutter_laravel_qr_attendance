@@ -1,10 +1,10 @@
 class Constants {
 
-  static const String BASE_URL = "http://192.168.1.73:8000/api";
+  static const String BASE_URL = "http://192.168.1.211:8000/api";
 
-  static const String LOGIN_ROUTE = "/sanctum/token";
+  static const String LOGIN_ROUTE = "/login";
 
-  static const String LOGOUT_ROUTE = "/user/revoke";
+  static const String LOGOUT_ROUTE = "/logout";
 
   static const String GENRATE_QR_ROUTE = "/attendance/generate-qrcode";
 
