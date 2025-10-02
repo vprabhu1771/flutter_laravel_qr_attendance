@@ -40,6 +40,7 @@ dependencies:
   provider: ^6.1.5+1
   device_info_plus: ^12.1.0
   carousel_images: ^1.1.2
+  flutter_barcode_scanner: ^2.0.0
 
 dev_dependencies:
   flutter_test:
